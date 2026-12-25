@@ -174,9 +174,11 @@ main() {
     link_file "$REPO_DIR/scripts/lock-screen.py"  "$CONFIG_DIR/hypr/scripts/lock-screen.py"
     link_file "$REPO_DIR/scripts/power-menu.py"   "$CONFIG_DIR/hypr/scripts/power-menu.py"
     link_file "$REPO_DIR/scripts/clipboard.sh"    "$CONFIG_DIR/hypr/scripts/clipboard.sh"
-    link_file "$REPO_DIR/scripts/hyprarc-theme"   "$CONFIG_DIR/hypr/scripts/hyprarc-theme"
-    link_file "$REPO_DIR/scripts/theme-build.py"  "$CONFIG_DIR/hypr/scripts/theme-build.py"
-    link_file "$REPO_DIR/scripts/hyprarc-theme"   "$LOCAL_BIN/hyprarc-theme"
+    link_file "$REPO_DIR/scripts/hyprarc-theme"     "$CONFIG_DIR/hypr/scripts/hyprarc-theme"
+    link_file "$REPO_DIR/scripts/hyprarc-wallpaper" "$CONFIG_DIR/hypr/scripts/hyprarc-wallpaper"
+    link_file "$REPO_DIR/scripts/theme-build.py"    "$CONFIG_DIR/hypr/scripts/theme-build.py"
+    link_file "$REPO_DIR/scripts/hyprarc-theme"     "$LOCAL_BIN/hyprarc-theme"
+    link_file "$REPO_DIR/scripts/hyprarc-wallpaper" "$LOCAL_BIN/hyprarc-wallpaper"
 
     # Build all themes and activate chosen theme
     info "Building all HyprArc themes..."

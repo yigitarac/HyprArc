@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""
+HyprArc Wallpaper Manager
+Manages per-theme wallpaper folders with sequential cycling (next/prev),
+Rofi selection, and automatic theme-switch syncing.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def repo_root() -> Path:
+    env_root = os.environ.get("HYPRARC_ROOT")
+    if env_root:
+        return Path(env_root).expanduser().resolve()
+    return Path(__file__).resolve().parent.parent
+
+
+def hyprarc_config_dir() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg).expanduser() if xdg else Path.home() / ".config"
+    return base / "hyprarc"
+
+
+def state_file() -> Path:
+    return hyprarc_config_dir() / "wallpaper-state.json"
+
+
+def load_state() -> dict[str, str]:
+    path = state_file()
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except (OSError, json.JSONDecodeError):
+            pass
+    return {}
+
+
+def save_state(state: dict[str, str]) -> None:
+    path = state_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+
+def active_theme_slug() -> str:
+    link = hyprarc_config_dir() / "current"
+    if link.is_symlink():
+        return link.resolve().name
+    return "moss"
+
+
+def list_theme_wallpapers(root: Path, slug: str) -> list[Path]:
+    found: list[Path] = []
+    seen: set[Path] = set()
+
+    # 1. Per-theme folder: wallpapers/<slug>/*
+    theme_wall_dir = root / "wallpapers" / slug
+    if theme_wall_dir.is_dir():
+        for p in sorted(theme_wall_dir.iterdir(), key=lambda x: x.name.lower()):
+            if p.is_file() and p.suffix.lower() in IMAGE_EXTS:
+                rp = p.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    found.append(rp)
+
+    # 2. Single wallpaper fallback: wallpapers/<slug>.<ext> or themes/<slug>/wallpaper.<ext>
+    for base_dir, stem in ((root / "wallpapers", slug), (root / "themes" / slug, "wallpaper")):
+        for ext in sorted(IMAGE_EXTS):
+            candidate = base_dir / f"{stem}{ext}"
+            if candidate.is_file():
+                rp = candidate.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    found.append(rp)
+
+    return found
+
+
+def atomic_symlink(target: Path, link_path: Path) -> None:
+    link_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mktemp(prefix=".wall-", dir=str(link_path.parent)))
+    tmp.symlink_to(target)
+    os.replace(tmp, link_path)
+
+
+def run_quiet(cmd: list[str]) -> None:
+    if not shutil.which(cmd[0]):
+        return
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    except OSError:
+        pass
+
+
+def spawn_detached(cmd: list[str]) -> None:
+    if not shutil.which(cmd[0]):
+        return
+    try:
+        subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError:
+        pass
+
+
+def set_backend_wallpaper(image: Path) -> None:
+    resolved = str(image.resolve())
+    if shutil.which("swaybg"):
+        run_quiet(["pkill", "-x", "swaybg"])
+        spawn_detached(["swaybg", "-i", resolved, "-m", "fill"])
+    elif shutil.which("swww"):
+        run_quiet(["swww", "img", resolved, "--transition-type", "fade", "--transition-duration", "0.4"])
+    elif shutil.which("hyprctl"):
+        run_quiet(["hyprctl", "hyprpaper", "preload", resolved])
+        run_quiet(["hyprctl", "hyprpaper", "wallpaper", f",{resolved}"])
+
+
+def apply_image(slug: str, image: Path, notify: bool = True, no_reload: bool = False) -> None:
+    state = load_state()
+    state[slug] = image.name
+    save_state(state)
+
+    atomic_symlink(image, hyprarc_config_dir() / "current-wallpaper")
+
+    if not no_reload:
+        set_backend_wallpaper(image)
+        if notify:
+            run_quiet(["notify-send", "-a", "HyprArc", "Wallpaper", f"{slug}: {image.name}"])
+
+
+def current_index(wallpapers: list[Path], slug: str) -> int:
+    state = load_state()
+    last_name = state.get(slug)
+    if last_name:
+        for i, wp in enumerate(wallpapers):
+            if wp.name == last_name:
+                return i
+    return 0
+
+
+def pick_with_rofi(wallpapers: list[Path], active_name: str | None) -> Path | None:
+    if not shutil.which("rofi"):
+        print("Error: rofi is not installed.", file=sys.stderr)
+        return None
+    lines = []
+    by_line = {}
+    for wp in wallpapers:
+        marker = "●" if wp.name == active_name else "○"
+        label = f"{marker}  {wp.name}"
+        lines.append(label)
+        by_line[label] = wp
+
+    proc = subprocess.run(
+        ["rofi", "-dmenu", "-i", "-p", "wallpaper", "-no-custom"],
+        input="\n".join(lines) + "\n",
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        return None
+    return by_line.get(proc.stdout.strip())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="HyprArc per-theme wallpaper manager.")
+    parser.add_argument(
+        "action",
+        nargs="?",
+        choices=["next", "prev", "apply", "list", "pick"],
+        default="pick",
+        help="Action to perform (default: pick via Rofi)",
+    )
+    parser.add_argument("--theme", help="Theme slug (default: active HyprArc theme)")
+    parser.add_argument("--quiet", action="store_true", help="Suppress desktop notification")
+    parser.add_argument("--no-reload", action="store_true", help="Update state without invoking wallpaper backend")
+    args = parser.parse_args()
+
+    root = repo_root()
+    slug = args.theme or active_theme_slug()
+    wallpapers = list_theme_wallpapers(root, slug)
+
+    if args.action == "list":
+        if not wallpapers:
+            print(f"No wallpapers found in wallpapers/{slug}/")
+            return 0
+        active_name = load_state().get(slug)
+        for wp in wallpapers:
+            mark = "*" if wp.name == active_name else " "
+            print(f"{mark} {wp.name}")
+        return 0
+
+    if not wallpapers:
+        if args.action != "apply":
+            msg = f"Add images to wallpapers/{slug}/"
+            print(msg, file=sys.stderr)
+            if not args.quiet and not args.no_reload:
+                run_quiet(["notify-send", "-a", "HyprArc", "No Wallpapers", msg])
+        return 0
+
+    idx = current_index(wallpapers, slug)
+
+    if args.action == "apply":
+        target = wallpapers[idx]
+        apply_image(slug, target, notify=False, no_reload=args.no_reload)
+        print(f"Wallpaper ({slug}): {target.name}")
+        return 0
+
+    if args.action == "next":
+        target = wallpapers[(idx + 1) % len(wallpapers)]
+        apply_image(slug, target, notify=not args.quiet, no_reload=args.no_reload)
+        print(f"Wallpaper ({slug}): {target.name}")
+        return 0
+
+    if args.action == "prev":
+        target = wallpapers[(idx - 1) % len(wallpapers)]
+        apply_image(slug, target, notify=not args.quiet, no_reload=args.no_reload)
+        print(f"Wallpaper ({slug}): {target.name}")
+        return 0
+
+    if args.action == "pick":
+        choice = pick_with_rofi(wallpapers, wallpapers[idx].name)
+        if choice is not None:
+            apply_image(slug, choice, notify=not args.quiet, no_reload=args.no_reload)
+            print(f"Wallpaper ({slug}): {choice.name}")
+        return 0
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

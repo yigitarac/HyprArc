@@ -57,10 +57,18 @@ Copy `config/hypr/local.lua.example` to `~/.config/hypr/local.lua` to configure 
 2. Optional: drop `wallpaper.jpg` (or `.png` / `.webp`) in `themes/<your-theme>/`.
 3. Run `hyprarc-theme <your-theme>`.
 
+## Wallpapers (Per-Theme Cycling)
+Drop any `.jpg`, `.png`, or `.webp` images into `wallpapers/<theme>/` (for example `wallpapers/moss/`, `wallpapers/nord/`, `wallpapers/gruvbox/`):
+- Switching themes automatically applies that theme's active wallpaper.
+- Press **`Super + Shift + W`** (or run `hyprarc-wallpaper next`) to cycle sequentially through the active theme's wallpapers.
+- Press **`Super + Alt + W`** (or run `hyprarc-wallpaper`) to pick a wallpaper via Rofi.
+
 ## Keybindings
 | Shortcut | Action |
 | --- | --- |
 | `Super + Shift + T` | Open HyprArc theme switcher (Rofi) |
+| `Super + Shift + W` | Next wallpaper (active theme) |
+| `Super + Alt + W` | Pick wallpaper (Rofi) |
 | `Alt + Space` | Application launcher (Rofi) |
 | `Super + Q` | Open Alacritty terminal |
 | `Super + C` | Close active window |

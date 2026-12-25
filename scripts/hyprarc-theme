@@ -88,19 +88,18 @@ def spawn_detached(cmd: list[str]) -> None:
         pass
 
 
-def reload_wallpaper(theme_dir: Path) -> None:
-    wallpaper = theme_dir / "wallpaper"
-    if not wallpaper.exists():
-        return
-    resolved = str(wallpaper.resolve())
-    if shutil.which("swaybg"):
-        run_quiet(["pkill", "-x", "swaybg"])
-        spawn_detached(["swaybg", "-i", resolved, "-m", "fill"])
-    elif shutil.which("swww"):
-        run_quiet(["swww", "img", resolved, "--transition-type", "fade", "--transition-duration", "0.4"])
-    elif shutil.which("hyprctl"):
-        run_quiet(["hyprctl", "hyprpaper", "preload", resolved])
-        run_quiet(["hyprctl", "hyprpaper", "wallpaper", f",{resolved}"])
+def reload_wallpaper(root: Path, slug: str) -> None:
+    wp_script = root / "scripts" / "hyprarc-wallpaper"
+    if wp_script.is_file():
+        env = dict(os.environ)
+        env["HYPRARC_ROOT"] = str(root)
+        subprocess.run(
+            [sys.executable, str(wp_script), "apply", "--theme", slug, "--quiet"],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
 
 
 def merge_json_file(path: Path, updates: dict) -> None:
@@ -165,7 +164,7 @@ def sync_apps(theme_dir: Path) -> None:
                     merge_json_file(user_dir / "settings.json", vscode_payload)
 
 
-def reload_desktop(theme_dir: Path, theme_name: str) -> None:
+def reload_desktop(root: Path, theme_dir: Path, slug: str, theme_name: str) -> None:
     # Sync third-party apps (Luciole, Zed, Antigravity/VS Code) if installed
     sync_apps(theme_dir)
 
@@ -193,8 +192,8 @@ def reload_desktop(theme_dir: Path, theme_name: str) -> None:
         except OSError:
             pass
 
-    # Wallpaper update (if theme ships one)
-    reload_wallpaper(theme_dir)
+    # Wallpaper update (per-theme wallpapers/<slug>/ folder)
+    reload_wallpaper(root, slug)
 
     # User notification
     run_quiet(["notify-send", "-a", "HyprArc", "Theme Applied", f"Switched to {theme_name}"])
@@ -247,7 +246,7 @@ def apply_theme(root: Path, slug: str, no_reload: bool = False) -> int:
     atomic_symlink(theme_dir, config_root() / "current")
 
     if not no_reload:
-        reload_desktop(theme_dir, themes[slug]["name"])
+        reload_desktop(root, theme_dir, slug, themes[slug]["name"])
 
     print(f"Active HyprArc theme: {themes[slug]['name']} ({slug})")
     return 0

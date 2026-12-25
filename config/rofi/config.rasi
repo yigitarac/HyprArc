@@ -1,0 +1,18 @@
+/* HyprArc — Rofi Configuration */
+configuration {
+    show-icons: true;
+    font: "JetBrainsMono Nerd Font 12";
+    icon-theme: "Papirus-Dark";
+
+    display-ssh:         "󰣀 ssh:";
+    display-run:         "󱓞 run:";
+    display-drun:        "󰣖 drun:";
+    display-window:      "󱂬 window:";
+    display-combi:       "󰕘 combi:";
+    display-filebrowser: "󰉋 files:";
+
+    dpi: 120;
+    lazy-grab: true;
+}
+
+@theme "~/.config/hyprarc/current/rofi.rasi"

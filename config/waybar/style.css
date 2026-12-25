@@ -1,0 +1,123 @@
+/* HyprArc — Waybar Style */
+@import "../hyprarc/current/colors.css";
+
+* {
+    font-family:
+        "JetBrainsMono Nerd Font", "JetBrains Mono", "Symbols Nerd Font",
+        sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: @fg0;
+}
+
+window#waybar {
+    background-color: @bg0_bar;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background-color: transparent;
+    border: none;
+    margin: 0;
+    padding: 0 6px;
+}
+
+#workspaces {
+    padding-left: 2px;
+    margin-left: -4px;
+}
+
+#workspaces button {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0 4px;
+    margin: 0 2px;
+    border-radius: 6px;
+    color: @fg0;
+    font-size: 15px;
+    background: transparent;
+    transition: all 0.15s ease;
+}
+
+#workspaces button.active {
+    background: transparent;
+    color: @accent;
+    text-shadow: 0 0 6px @accent_glow;
+}
+
+#workspaces button:hover {
+    background: transparent;
+    color: @fg1;
+    text-shadow: 0 0 6px @fg1_glow;
+}
+
+#clock,
+#custom-prev,
+#custom-play,
+#custom-next,
+#mpris {
+    background-color: transparent;
+}
+
+#clock {
+    color: @fg1;
+}
+
+#tray {
+    background-color: transparent;
+    padding: 0 4px;
+    margin: 0 6px;
+    color: @fg0;
+}
+
+#tray * {
+    font-size: 15px;
+    color: @fg0;
+}
+
+#battery {
+    background-color: transparent;
+    color: @fg0;
+    font-size: 17px;
+    padding: 0 6px 0 2px;
+    margin: 0;
+}
+
+#battery.charging,
+#battery.plugged,
+#battery.full,
+#battery.warning {
+    color: @fg0;
+}
+
+#battery.critical:not(.charging) {
+    color: @red;
+}
+
+#custom-prev,
+#custom-play,
+#custom-next {
+    color: @fg0;
+    font-size: 18px;
+    padding: 0 8px;
+    transition: all 0.2s ease;
+}
+
+#custom-prev:hover,
+#custom-play:hover,
+#custom-next:hover {
+    color: @accent;
+    text-shadow: 0 0 5px @accent_glow;
+}
+
+#mpris {
+    padding-left: 10px;
+    padding-right: 15px;
+    color: @green;
+    font-weight: bold;
+}
+
+#mpris.paused {
+    color: @accent2;
+}

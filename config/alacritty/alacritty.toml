@@ -1,0 +1,20 @@
+# HyprArc — Alacritty Configuration
+
+[general]
+import = ["~/.config/hyprarc/current/alacritty.toml"]
+live_config_reload = true
+
+[window]
+decorations = "None"
+dimensions = { columns = 100, lines = 25 }
+padding = { x = 15, y = 15 }
+dynamic_padding = true
+
+[font]
+normal = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+size = 11.0
+
+[keyboard]
+bindings = [
+    { key = "W", mods = "Control|Shift", action = "Quit" },
+]

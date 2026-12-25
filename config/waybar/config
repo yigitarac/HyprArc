@@ -1,0 +1,117 @@
+{
+    "layer": "top",
+    "position": "top",
+    "mod": "dock",
+    "exclusive": true,
+    "passthrough": false,
+    "gtk-layer-shell": true,
+    "height": 38,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["group/center"],
+    "modules-right": ["group/system"],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "on-click": "activate",
+        "format": "{icon}",
+        "persistent-workspaces": {
+            "*": [1, 2, 3, 4, 5]
+        },
+        "format-icons": {
+            "1": "",
+            "2": "",
+            "3": "",
+            "4": "",
+            "5": "",
+            "urgent": "",
+            "default": "",
+            "active": "󰮤"
+        }
+    },
+
+    "group/system": {
+        "orientation": "horizontal",
+        "modules": ["tray", "battery"]
+    },
+
+    "group/center": {
+        "orientation": "horizontal",
+        "drawer": {
+            "transition-duration": 400,
+            "transition-left-to-right": false
+        },
+        "modules": ["clock", "custom/prev", "custom/play", "custom/next", "mpris"]
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%d %B %Y, %A}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "today": "<b><u>{}</u></b>"
+            }
+        }
+    },
+
+    "custom/prev": {
+        "format": "{}",
+        "exec": "playerctl status 2>/dev/null | sed -e 's/.*//'",
+        "interval": 1,
+        "on-click": "playerctl previous",
+        "tooltip": false
+    },
+
+    "custom/play": {
+        "format": "{}",
+        "exec": "playerctl status 2>/dev/null | sed -e 's/Playing//' -e 's/Paused//' -e 's/Stopped//'",
+        "interval": 1,
+        "on-click": "playerctl play-pause",
+        "tooltip": false
+    },
+
+    "custom/next": {
+        "format": "{}",
+        "exec": "playerctl status 2>/dev/null | sed -e 's/.*//'",
+        "interval": 1,
+        "on-click": "playerctl next",
+        "tooltip": false
+    },
+
+    "mpris": {
+        "format": "{player_icon}   {dynamic}",
+        "format-paused": "{player_icon}   <i>{dynamic}</i>",
+        "player-icons": {
+            "default": "",
+            "spotify": "",
+            "firefox": ""
+        },
+        "max-length": 35
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    },
+
+    "battery": {
+        "interval": 15,
+        "states": {
+            "warning": 25,
+            "critical": 15
+        },
+        "format": "{icon}",
+        "format-charging": "󰂄",
+        "format-plugged": "󰚥",
+        "format-full": "󰁹",
+        "format-alt": "{icon} {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{capacity}%\n{timeTo}\n{power:.1f}W"
+    }
+}

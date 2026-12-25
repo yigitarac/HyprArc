@@ -1,0 +1,24 @@
+{
+  "name": "Lichen",
+  "slug": "lichen",
+  "description": "Calm misty lichen green with cool matte Nordic contrast",
+  "colors": {
+    "bg0": "#323e3a",
+    "bg1": "#3d4c47",
+    "bg2": "#465751",
+    "bg_dark": "#252f2c",
+    "border": "#50635c",
+    "fg0": "#dce4e1",
+    "fg1": "#edf2f0",
+    "fg_muted": "#95a8a1",
+    "accent": "#8ec2b1",
+    "accent2": "#77aca7",
+    "red": "#c97078",
+    "orange": "#d69c78",
+    "yellow": "#e0c48c",
+    "green": "#8ec2b1",
+    "cyan": "#77aca7",
+    "blue": "#7ea3b5",
+    "magenta": "#b39bb8"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Moss",
+  "slug": "moss",
+  "description": "Pastel forest green hybrid blending Nord restraint with Gruvbox warmth",
+  "colors": {
+    "bg0": "#2b3330",
+    "bg1": "#36403c",
+    "bg2": "#404c47",
+    "bg_dark": "#202724",
+    "border": "#4b5953",
+    "fg0": "#e3e5dc",
+    "fg1": "#f2f4ec",
+    "fg_muted": "#9aa8a0",
+    "accent": "#9cc5a1",
+    "accent2": "#83b0a8",
+    "red": "#d98284",
+    "orange": "#dfa07a",
+    "yellow": "#e5cb90",
+    "green": "#9cc5a1",
+    "cyan": "#83b0a8",
+    "blue": "#85a6b8",
+    "magenta": "#c0a3c4"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Gruvbox",
+  "slug": "gruvbox",
+  "description": "Warm retro groove dark material color palette",
+  "colors": {
+    "bg0": "#282828",
+    "bg1": "#32302f",
+    "bg2": "#3c3836",
+    "bg_dark": "#1d2021",
+    "border": "#504945",
+    "fg0": "#d4be98",
+    "fg1": "#ebdbb2",
+    "fg_muted": "#a89984",
+    "accent": "#d8a657",
+    "accent2": "#a9b665",
+    "red": "#ea6962",
+    "orange": "#e78a4e",
+    "yellow": "#d8a657",
+    "green": "#a9b665",
+    "cyan": "#89b482",
+    "blue": "#7daea3",
+    "magenta": "#d3869b"
+  }
+}

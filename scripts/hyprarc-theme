@@ -103,7 +103,72 @@ def reload_wallpaper(theme_dir: Path) -> None:
         run_quiet(["hyprctl", "hyprpaper", "wallpaper", f",{resolved}"])
 
 
+def merge_json_file(path: Path, updates: dict) -> None:
+    data = {}
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return
+        except (OSError, json.JSONDecodeError):
+            return
+    data.update(updates)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def sync_apps(theme_dir: Path) -> None:
+    cfg = xdg_config_home()
+
+    # Luciole (TOML color scheme)
+    luciole_dir = cfg / "luciole"
+    luciole_src = theme_dir / "luciole.toml"
+    if luciole_dir.is_dir() and luciole_src.is_file():
+        try:
+            shutil.copyfile(luciole_src, luciole_dir / "colors.toml")
+        except OSError:
+            pass
+
+    # Zed (local theme JSON + live reload)
+    zed_dir = cfg / "zed"
+    zed_src = theme_dir / "zed.json"
+    if zed_dir.is_dir() and zed_src.is_file():
+        try:
+            themes_dir = zed_dir / "themes"
+            themes_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(zed_src, themes_dir / "hyprarc.json")
+            zed_settings = zed_dir / "settings.json"
+            existing = {}
+            if zed_settings.is_file():
+                existing = json.loads(zed_settings.read_text(encoding="utf-8"))
+            theme_cfg = existing.get("theme")
+            if isinstance(theme_cfg, dict):
+                theme_cfg["mode"] = "dark"
+                theme_cfg["dark"] = "HyprArc"
+            else:
+                existing["theme"] = {"mode": "dark", "light": "One Light", "dark": "HyprArc"}
+            zed_settings.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    # Antigravity / VS Code / VSCodium (workbench.colorCustomizations live reload)
+    vscode_src = theme_dir / "vscode-colors.json"
+    if vscode_src.is_file():
+        try:
+            vscode_payload = json.loads(vscode_src.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            vscode_payload = None
+        if isinstance(vscode_payload, dict):
+            for editor in ("Antigravity", "Code", "VSCodium"):
+                user_dir = cfg / editor / "User"
+                if user_dir.is_dir():
+                    merge_json_file(user_dir / "settings.json", vscode_payload)
+
+
 def reload_desktop(theme_dir: Path, theme_name: str) -> None:
+    # Sync third-party apps (Luciole, Zed, Antigravity/VS Code) if installed
+    sync_apps(theme_dir)
+
     # Hyprland live reload
     run_quiet(["hyprctl", "reload"])
 

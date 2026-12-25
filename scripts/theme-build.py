@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import shutil
+import struct
 import sys
 from pathlib import Path
 from typing import Dict, Tuple
@@ -673,6 +674,124 @@ Context=Places
     return icons_root
 
 
+def find_base_cursor_dir() -> Path | None:
+    for base in (
+        Path.home() / ".icons" / "Nordic-cursors",
+        Path.home() / ".local" / "share" / "icons" / "Nordic-cursors",
+        Path("/usr/share/icons/Nordic-cursors"),
+    ):
+        if (base / "cursors").is_dir():
+            return base
+    return None
+
+
+def recolor_xcursor_bytes(data: bytes, body_rgb: Tuple[int, int, int], outline_rgb: Tuple[int, int, int]) -> bytes:
+    if len(data) < 16 or data[:4] != b"Xcur":
+        return data
+    buf = bytearray(data)
+    _, header, _, ntoc = struct.unpack_from("<4sIII", buf, 0)
+    br, bg, bb = body_rgb
+    or_, og, ob = outline_rgb
+
+    for i in range(ntoc):
+        toc_off = header + i * 12
+        if toc_off + 12 > len(buf):
+            break
+        ctype, _, pos = struct.unpack_from("<III", buf, toc_off)
+        if ctype != 0xFFFD0002:  # XCURSOR_IMAGE_TYPE
+            continue
+        ch_hdr, _, _, _, w, h, _, _, _ = struct.unpack_from("<9I", buf, pos)
+        px_off = pos + ch_hdr
+        end_off = px_off + w * h * 4
+        if end_off > len(buf):
+            continue
+
+        for off in range(px_off, end_off, 4):
+            a = buf[off + 3]
+            if a == 0:
+                continue
+            b = buf[off]
+            g = buf[off + 1]
+            r = buf[off + 2]
+            # Unpremultiply
+            ur = (r * 255) // a
+            ug = (g * 255) // a
+            ub = (b * 255) // a
+            if ur > 255:
+                ur = 255
+            if ug > 255:
+                ug = 255
+            if ub > 255:
+                ub = 255
+
+            lum = (0.299 * ur + 0.587 * ug + 0.114 * ub) / 255.0
+            # Keep soft dark drop shadows untouched
+            if a < 160 and lum < 0.18:
+                continue
+
+            # Map dark body (lum ~0.22) -> bg0, bright outline (lum ~0.72) -> accent
+            t = (lum - 0.22) / 0.50
+            if t < 0.0:
+                t = 0.0
+            elif t > 1.0:
+                t = 1.0
+
+            nr = int(br + (or_ - br) * t)
+            ng = int(bg + (og - bg) * t)
+            nb = int(bb + (ob - bb) * t)
+
+            # Premultiply back to BGRA32
+            buf[off] = (nb * a) // 255
+            buf[off + 1] = (ng * a) // 255
+            buf[off + 2] = (nr * a) // 255
+
+    return bytes(buf)
+
+
+def build_cursor_theme(meta: Dict, c: Dict[str, str]) -> Path | None:
+    base_dir = find_base_cursor_dir()
+    if base_dir is None:
+        return None
+
+    slug = meta["slug"]
+    theme_name = f"HyprArc-Cursor-{slug}"
+    out_dir = Path.home() / ".local" / "share" / "icons" / theme_name
+    cursors_dst = out_dir / "cursors"
+    cursors_dst.mkdir(parents=True, exist_ok=True)
+
+    (out_dir / "index.theme").write_text(
+        f"[Icon Theme]\nName={theme_name}\nComment=HyprArc themed cursor for {meta['name']}\n",
+        encoding="utf-8",
+    )
+
+    body_rgb = hex_to_rgb(c["bg0"])
+    outline_rgb = hex_to_rgb(c["accent"])
+
+    cursors_src = base_dir / "cursors"
+    for entry in cursors_src.iterdir():
+        dst = cursors_dst / entry.name
+        if entry.is_symlink():
+            target = os.readlink(entry)
+            if dst.is_symlink() or dst.exists():
+                dst.unlink()
+            dst.symlink_to(target)
+        elif entry.is_file():
+            recolored = recolor_xcursor_bytes(entry.read_bytes(), body_rgb, outline_rgb)
+            dst.write_bytes(recolored)
+
+    # Also symlink into ~/.icons so XWayland / legacy apps find it immediately
+    dot_icons = Path.home() / ".icons"
+    dot_icons.mkdir(parents=True, exist_ok=True)
+    dot_link = dot_icons / theme_name
+    if dot_link.is_symlink() or dot_link.exists():
+        if dot_link.is_symlink():
+            dot_link.unlink()
+    if not dot_link.exists():
+        dot_link.symlink_to(out_dir)
+
+    return out_dir
+
+
 def build_theme(repo_root: Path, out_root: Path, slug: str) -> Path:
     theme_dir = repo_root / "themes" / slug
     palette_path = theme_dir / "palette.json"
@@ -702,6 +821,7 @@ def build_theme(repo_root: Path, out_root: Path, slug: str) -> Path:
     (dest / "gtk-colors.css").write_text(render_gtk_colors_css(meta, colors), encoding="utf-8")
     (dest / "sddm-theme.conf").write_text(render_sddm_conf(meta, colors), encoding="utf-8")
     build_icon_theme(meta, colors)
+    build_cursor_theme(meta, colors)
 
     wallpapers_dir = repo_root / "wallpapers"
     for stem in ("wallpaper", "lock"):

@@ -130,7 +130,7 @@ def merge_json_file(path: Path, updates: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def update_gtk_ini_icon_theme(ini_path: Path, icon_theme: str) -> None:
+def update_gtk_ini_key(ini_path: Path, key: str, value: str) -> None:
     if not ini_path.is_file():
         return
     try:
@@ -139,14 +139,15 @@ def update_gtk_ini_icon_theme(ini_path: Path, icon_theme: str) -> None:
         return
     replaced = False
     out = []
+    prefix = f"{key}="
     for line in lines:
-        if line.strip().startswith("gtk-icon-theme-name="):
-            out.append(f"gtk-icon-theme-name={icon_theme}")
+        if line.strip().startswith(prefix):
+            out.append(f"{key}={value}")
             replaced = True
         else:
             out.append(line)
     if not replaced:
-        out.append(f"gtk-icon-theme-name={icon_theme}")
+        out.append(f"{key}={value}")
     try:
         ini_path.write_text("\n".join(out) + "\n", encoding="utf-8")
     except OSError:
@@ -160,8 +161,16 @@ def sync_apps(theme_dir: Path, slug: str) -> None:
     icon_theme = f"HyprArc-{slug}"
     if (Path.home() / ".local" / "share" / "icons" / icon_theme / "index.theme").is_file():
         for gtk_ver in ("gtk-3.0", "gtk-4.0"):
-            update_gtk_ini_icon_theme(cfg / gtk_ver / "settings.ini", icon_theme)
+            update_gtk_ini_key(cfg / gtk_ver / "settings.ini", "gtk-icon-theme-name", icon_theme)
         run_quiet(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", icon_theme])
+
+    # Dynamic HyprArc-Cursor-<slug> mouse cursor theme (live switch via hyprctl + GTK)
+    cursor_theme = f"HyprArc-Cursor-{slug}"
+    if (Path.home() / ".local" / "share" / "icons" / cursor_theme / "cursors").is_dir():
+        run_quiet(["hyprctl", "setcursor", cursor_theme, "24"])
+        for gtk_ver in ("gtk-3.0", "gtk-4.0"):
+            update_gtk_ini_key(cfg / gtk_ver / "settings.ini", "gtk-cursor-theme-name", cursor_theme)
+        run_quiet(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", cursor_theme])
 
     # Luciole (TOML color scheme)
     luciole_dir = cfg / "luciole"

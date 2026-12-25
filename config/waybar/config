@@ -36,7 +36,7 @@
 
     "group/system": {
         "orientation": "horizontal",
-        "modules": ["network", "tray", "battery"]
+        "modules": ["tray", "battery"]
     },
 
     "group/center": {
@@ -93,17 +93,6 @@
             "firefox": ""
         },
         "max-length": 35
-    },
-
-    "network": {
-        "format-wifi": "{icon}",
-        "format-ethernet": "󰈀",
-        "format-disconnected": "󰤭",
-        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
-        "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
-        "tooltip-format-disconnected": "Disconnected",
-        "on-click": "nm-connection-editor"
     },
 
     "tray": {

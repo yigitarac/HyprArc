@@ -2,6 +2,7 @@
   "name": "Lichen",
   "slug": "lichen",
   "description": "Calm misty lichen green with cool matte Nordic contrast",
+  "icon_themes": ["Nordic-green", "Papirus-Dark", "Tela-circle-nord-dark"],
   "colors": {
     "bg0": "#323e3a",
     "bg1": "#3d4c47",

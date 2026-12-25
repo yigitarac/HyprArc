@@ -32,7 +32,8 @@ chmod 644 "$CACHE_DIR/theme.conf"
 ln -sf "$CACHE_DIR/theme.conf" "$THEME_DST/theme.conf"
 
 mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/10-hyprarc.conf <<'EOF'
+rm -f /etc/sddm.conf.d/10-hyprlock-nord.conf /etc/sddm.conf.d/10-hyprarc.conf
+cat > /etc/sddm.conf.d/99-hyprarc.conf <<'EOF'
 [Theme]
 Current=hyprarc
 Font=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1

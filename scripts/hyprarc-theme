@@ -116,8 +116,63 @@ def merge_json_file(path: Path, updates: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def pick_installed_icon_theme(candidates: list[str]) -> str | None:
+    search_dirs = [
+        Path.home() / ".local" / "share" / "icons",
+        Path.home() / ".icons",
+        Path("/usr/share/icons"),
+    ]
+    for name in candidates:
+        for base in search_dirs:
+            if (base / name).is_dir():
+                return name
+    return None
+
+
+def update_gtk_ini_icon_theme(ini_path: Path, icon_theme: str) -> None:
+    if not ini_path.is_file():
+        return
+    try:
+        lines = ini_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    replaced = False
+    out = []
+    for line in lines:
+        if line.strip().startswith("gtk-icon-theme-name="):
+            out.append(f"gtk-icon-theme-name={icon_theme}")
+            replaced = True
+        else:
+            out.append(line)
+    if not replaced:
+        out.append(f"gtk-icon-theme-name={icon_theme}")
+    try:
+        ini_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def sync_icon_theme(theme_dir: Path) -> None:
+    palette_file = theme_dir / "palette.json"
+    if not palette_file.is_file():
+        return
+    try:
+        data = json.loads(palette_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    candidates = data.get("icon_themes") or []
+    chosen = pick_installed_icon_theme(candidates)
+    if not chosen:
+        return
+    cfg = xdg_config_home()
+    for gtk_ver in ("gtk-3.0", "gtk-4.0"):
+        update_gtk_ini_icon_theme(cfg / gtk_ver / "settings.ini", chosen)
+    run_quiet(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", chosen])
+
+
 def sync_apps(theme_dir: Path) -> None:
     cfg = xdg_config_home()
+    sync_icon_theme(theme_dir)
 
     # Luciole (TOML color scheme)
     luciole_dir = cfg / "luciole"

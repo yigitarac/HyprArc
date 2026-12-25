@@ -2,6 +2,7 @@
   "name": "Moss",
   "slug": "moss",
   "description": "Pastel forest green hybrid blending Nord restraint with Gruvbox warmth",
+  "icon_themes": ["Nordic-green", "Papirus-Dark", "Tela-circle-nord-dark"],
   "colors": {
     "bg0": "#2b3330",
     "bg1": "#36403c",

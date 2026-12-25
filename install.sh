@@ -12,16 +12,18 @@ BACKED_UP=0
 THEME=""
 AUTO_YES=0
 CHECK_DEPS=1
+FASTFETCH_MODE="auto"
 
 usage() {
     cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
 
 Options:
-  --theme <slug>   Theme to apply after installation (e.g., moss, lichen, nord, gruvbox)
-  --yes, -y        Run non-interactively (accept defaults)
-  --no-deps        Skip dependency check
-  --help, -h       Show this help message
+  --theme <slug>        Theme to apply after installation (e.g., moss, lichen, nord, gruvbox)
+  --fastfetch <mode>    Fastfetch logo: auto, skip, fedora, arch, cachyos, endeavouros, nixos, debian, ubuntu
+  --yes, -y             Run non-interactively (accept defaults)
+  --no-deps             Skip dependency check
+  --help, -h            Show this help message
 EOF
 }
 
@@ -29,6 +31,10 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --theme)
             THEME="${2:-}"
+            shift 2
+            ;;
+        --fastfetch)
+            FASTFETCH_MODE="${2:-auto}"
             shift 2
             ;;
         --yes|-y)
@@ -133,6 +139,92 @@ choose_theme() {
     fi
 }
 
+choose_fastfetch() {
+    if [[ "$AUTO_YES" -eq 1 ]]; then
+        return 0
+    fi
+    echo
+    info "Fastfetch configuration:"
+    echo "  1) Auto-detect compact distro logo (Recommended)"
+    echo "  2) Fedora    3) Arch    4) CachyOS    5) EndeavourOS"
+    echo "  6) NixOS     7) Debian  8) Ubuntu"
+    echo "  9) Skip (keep my existing Fastfetch config)"
+    printf '\nChoose Fastfetch option [1-9] (default: 1): '
+    read -r ff_choice
+    case "$ff_choice" in
+        ""|1) FASTFETCH_MODE="auto" ;;
+        2) FASTFETCH_MODE="fedora" ;;
+        3) FASTFETCH_MODE="arch" ;;
+        4) FASTFETCH_MODE="cachyos" ;;
+        5) FASTFETCH_MODE="endeavouros" ;;
+        6) FASTFETCH_MODE="nixos" ;;
+        7) FASTFETCH_MODE="debian" ;;
+        8) FASTFETCH_MODE="ubuntu" ;;
+        9) FASTFETCH_MODE="skip" ;;
+        *) FASTFETCH_MODE="auto" ;;
+    esac
+}
+
+install_fastfetch_config() {
+    if [[ "$FASTFETCH_MODE" == "skip" ]]; then
+        info "Skipping Fastfetch (keeping existing config)."
+        return 0
+    fi
+    if [[ "$FASTFETCH_MODE" == "auto" ]]; then
+        link_file "$REPO_DIR/config/fastfetch/config.jsonc" "$CONFIG_DIR/fastfetch/config.jsonc"
+        return 0
+    fi
+
+    # Write distro-specific small logo preset without modifying repo file
+    local dst="$CONFIG_DIR/fastfetch/config.jsonc"
+    mkdir -p "$(dirname "$dst")"
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        local backup_target="$BACKUP_DIR/fastfetch/config.jsonc"
+        mkdir -p "$(dirname "$backup_target")"
+        mv "$dst" "$backup_target"
+        BACKED_UP=1
+    fi
+    python3 - "$REPO_DIR/config/fastfetch/config.jsonc" "$dst" "${FASTFETCH_MODE}_small" <<'PY'
+import json, sys
+src, dst, logo_src = sys.argv[1], sys.argv[2], sys.argv[3]
+data = json.load(open(src, encoding="utf-8"))
+data.setdefault("logo", {}).pop("type", None)
+data["logo"]["source"] = logo_src
+with open(dst, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+PY
+    info "Configured Fastfetch logo preset: ${FASTFETCH_MODE}_small"
+}
+
+optional_apps_menu() {
+    if [[ "$AUTO_YES" -eq 1 ]]; then
+        return 0
+    fi
+    echo
+    info "Optional HyprArc-themed companion apps:"
+    echo "  HyprArc automatically themes Zed, Luciole, GTK 3/4 (Helium), and SDDM if installed."
+    printf 'Would you like to install optional themed apps now? [y/N] '
+    read -r ans
+    if [[ "${ans,,}" != "y" && "${ans,,}" != "yes" ]]; then
+        return 0
+    fi
+
+    if ! command -v zed >/dev/null 2>&1 && ! command -v zed-cli >/dev/null 2>&1; then
+        printf '  Install Zed editor (official installer)? [y/N] '
+        read -r a_zed
+        if [[ "${a_zed,,}" == "y" || "${a_zed,,}" == "yes" ]]; then
+            curl -f https://zed.dev/install.sh | sh || warn "Zed installation failed."
+        fi
+    fi
+
+    printf '  Install dynamic HyprArc SDDM login theme (requires sudo)? [y/N] '
+    read -r a_sddm
+    if [[ "${a_sddm,,}" == "y" || "${a_sddm,,}" == "yes" ]]; then
+        sudo bash "$REPO_DIR/scripts/install-sddm.sh" || warn "SDDM theme installation failed."
+    fi
+}
+
 main() {
     info "Installing HyprArc from $REPO_DIR"
 
@@ -141,6 +233,7 @@ main() {
     fi
 
     choose_theme
+    choose_fastfetch
 
     if [[ ! -f "$REPO_DIR/themes/$THEME/palette.json" ]]; then
         err "Theme '$THEME' not found in $REPO_DIR/themes/"
@@ -148,7 +241,7 @@ main() {
     fi
 
     if [[ "$AUTO_YES" -eq 0 ]]; then
-        printf '\nThis will back up conflicting configs and link HyprArc (theme: %s). Continue? [Y/n] ' "$THEME"
+        printf '\nThis will back up conflicting configs and link HyprArc (theme: %s, fastfetch: %s). Continue? [Y/n] ' "$THEME" "$FASTFETCH_MODE"
         read -r confirm
         if [[ "${confirm,,}" == "n" || "${confirm,,}" == "no" ]]; then
             info "Installation cancelled."
@@ -167,18 +260,20 @@ main() {
     link_file "$REPO_DIR/config/swayosd/style.css"      "$CONFIG_DIR/swayosd/style.css"
     link_file "$REPO_DIR/config/rofi/config.rasi"       "$CONFIG_DIR/rofi/config.rasi"
     link_file "$REPO_DIR/config/alacritty/alacritty.toml" "$CONFIG_DIR/alacritty/alacritty.toml"
-    link_file "$REPO_DIR/config/fastfetch/config.jsonc" "$CONFIG_DIR/fastfetch/config.jsonc"
+    install_fastfetch_config
 
     # Link HyprArc scripts
     mkdir -p "$CONFIG_DIR/hypr/scripts" "$LOCAL_BIN"
-    link_file "$REPO_DIR/scripts/lock-screen.py"  "$CONFIG_DIR/hypr/scripts/lock-screen.py"
-    link_file "$REPO_DIR/scripts/power-menu.py"   "$CONFIG_DIR/hypr/scripts/power-menu.py"
-    link_file "$REPO_DIR/scripts/clipboard.sh"    "$CONFIG_DIR/hypr/scripts/clipboard.sh"
+    link_file "$REPO_DIR/scripts/lock-screen.py"    "$CONFIG_DIR/hypr/scripts/lock-screen.py"
+    link_file "$REPO_DIR/scripts/power-menu.py"     "$CONFIG_DIR/hypr/scripts/power-menu.py"
+    link_file "$REPO_DIR/scripts/clipboard.sh"      "$CONFIG_DIR/hypr/scripts/clipboard.sh"
     link_file "$REPO_DIR/scripts/hyprarc-theme"     "$CONFIG_DIR/hypr/scripts/hyprarc-theme"
     link_file "$REPO_DIR/scripts/hyprarc-wallpaper" "$CONFIG_DIR/hypr/scripts/hyprarc-wallpaper"
     link_file "$REPO_DIR/scripts/theme-build.py"    "$CONFIG_DIR/hypr/scripts/theme-build.py"
     link_file "$REPO_DIR/scripts/hyprarc-theme"     "$LOCAL_BIN/hyprarc-theme"
     link_file "$REPO_DIR/scripts/hyprarc-wallpaper" "$LOCAL_BIN/hyprarc-wallpaper"
+
+    optional_apps_menu
 
     # Build all themes and activate chosen theme
     info "Building all HyprArc themes..."

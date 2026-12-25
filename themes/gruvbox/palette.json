@@ -2,6 +2,7 @@
   "name": "Gruvbox",
   "slug": "gruvbox",
   "description": "Warm retro groove dark material color palette",
+  "icon_themes": ["Gruvbox-Plus-Dark", "Nordic-darker", "breeze-dark", "Papirus-Dark"],
   "colors": {
     "bg0": "#282828",
     "bg1": "#32302f",

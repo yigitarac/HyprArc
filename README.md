@@ -1,20 +1,23 @@
 # HyprArc
 
-Minimalist, çok temalı ve tek tıkla tema değiştirilebilen Hyprland ricing paketi.
+A minimalist, multi-theme Hyprland rice with instant, Omarchy-style live theme switching.
 
-> **Durum:** Geliştirme aşamasında (WIP)
+> **Status:** Work in Progress (WIP)
 
-## Özellikler (Planlanan)
-- **Omarchy tarzı anlık tema geçişi** (`Super + Shift + T` veya CLI)
-- **Çoklu tema desteği:** Özel Yeşil Tema, Nord, Gruvbox (ve tek dosyayla yeni tema ekleme)
-- **Özel GtkLayerShell araçları:** 144Hz ışık perdesi kilit ekranı geçişi (`lock-screen.py`), minimalist güç menüsü (`power-menu.py`), native Bluetooth tray menüsü (`bluetooth-indicator.py`)
-- **İnteraktif kurulum (`install.sh`):** Otomatik yedekleme, symlink kurulumu ve bağımlılık kontrolü
+## Planned Features
+- **Instant Theme Switching:** Switch themes across the entire desktop in one second via Rofi (`Super + Shift + T`) or CLI (`hyprarc-theme <name>`).
+- **Multiple Built-in Themes:** Custom dark forest green theme (default), Nord, and Gruvbox — plus effortless extensibility via a single `palette.json` per theme.
+- **Custom GtkLayerShell Utilities:**
+  - `lock-screen.py` — 144Hz Cairo shutter & light-beam lock/unlock transition wrapper for `hyprlock`
+  - `power-menu.py` — Minimalist SVG-icon power menu
+  - `bluetooth-indicator.py` — Native BlueZ Waybar tray menu
+- **Interactive Installer (`install.sh`):** Automatic backup of existing configs, clean symlink setup, and optional dependency installation.
 
-## Bileşenler
-- **WM:** Hyprland (Lua config)
-- **Bar:** Waybar
+## Stack
+- **Window Manager:** Hyprland (Lua config)
+- **Status Bar:** Waybar
 - **Launcher:** Rofi
 - **Terminal:** Alacritty
-- **Bildirim & OSD:** SwayNC, SwayOSD
-- **Kilit & Duvar Kağıdı:** Hyprlock, Hypridle, Hyprpaper
-- **Sistem Bilgisi:** Fastfetch
+- **Notifications & OSD:** SwayNC, SwayOSD
+- **Lock, Idle & Wallpaper:** Hyprlock, Hypridle, Hyprpaper
+- **System Info:** Fastfetch

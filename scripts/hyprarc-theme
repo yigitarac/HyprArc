@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -245,12 +246,20 @@ def reload_desktop(root: Path, theme_dir: Path, slug: str, theme_name: str) -> N
     # SwayNC live CSS reload
     run_quiet(["swaync-client", "-rs"])
 
-    # SwayOSD restart (picks up updated colors.css)
+    # SwayOSD restart (wait for old D-Bus owner to exit before spawning new one)
     if shutil.which("swayosd-server"):
-        check = subprocess.run(["pgrep", "-x", "swayosd-server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if check.returncode == 0:
-            run_quiet(["pkill", "-x", "swayosd-server"])
-            spawn_detached(["swayosd-server"])
+        run_quiet(["pkill", "-x", "swayosd-server"])
+        for _ in range(30):
+            chk = subprocess.run(
+                ["pgrep", "-x", "swayosd-server"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if chk.returncode != 0:
+                break
+            time.sleep(0.05)
+        time.sleep(0.1)
+        spawn_detached(["swayosd-server"])
 
     # Alacritty live reload trigger
     alacritty_cfg = xdg_config_home() / "alacritty" / "alacritty.toml"

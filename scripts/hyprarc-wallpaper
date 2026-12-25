@@ -147,6 +147,14 @@ def update_lock_symlink(root: Path, slug: str, fallback_image: Path | None) -> N
             lock_target = default_lock.resolve()
     if lock_target is not None:
         atomic_symlink(lock_target, hyprarc_config_dir() / "current-lock")
+        sddm_cache = Path("/var/cache/hyprarc-sddm")
+        if sddm_cache.is_dir() and os.access(sddm_cache, os.W_OK):
+            try:
+                dst = sddm_cache / "background"
+                shutil.copyfile(lock_target, dst)
+                os.chmod(dst, 0o644)
+            except OSError:
+                pass
 
 
 def apply_image(root: Path, slug: str, image: Path, notify: bool = True, no_reload: bool = False) -> None:

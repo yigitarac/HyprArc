@@ -150,6 +150,31 @@ def sync_apps(theme_dir: Path) -> None:
         except (OSError, json.JSONDecodeError):
             pass
 
+    # GTK 3 & GTK 4 (powers Helium GTK mode and GTK apps)
+    gtk_src = theme_dir / "gtk-colors.css"
+    if gtk_src.is_file():
+        for gtk_ver in ("gtk-3.0", "gtk-4.0"):
+            gtk_dir = cfg / gtk_ver
+            if gtk_dir.is_dir():
+                try:
+                    shutil.copyfile(gtk_src, gtk_dir / "colors.css")
+                    gtk_css = gtk_dir / "gtk.css"
+                    if not gtk_css.is_file():
+                        gtk_css.write_text("@import 'colors.css';\n", encoding="utf-8")
+                except OSError:
+                    pass
+
+    # SDDM live theme sync (requires one-time 'sudo bash scripts/install-sddm.sh')
+    sddm_cache = Path("/var/cache/hyprarc-sddm")
+    sddm_src = theme_dir / "sddm-theme.conf"
+    if sddm_cache.is_dir() and os.access(sddm_cache, os.W_OK) and sddm_src.is_file():
+        try:
+            dst = sddm_cache / "theme.conf"
+            shutil.copyfile(sddm_src, dst)
+            os.chmod(dst, 0o644)
+        except OSError:
+            pass
+
     # Antigravity / VS Code / VSCodium (workbench.colorCustomizations live reload)
     vscode_src = theme_dir / "vscode-colors.json"
     if vscode_src.is_file():

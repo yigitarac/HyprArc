@@ -2,6 +2,26 @@
 
 A minimalist, multi-theme Hyprland rice with instant, Omarchy-style live theme switching.
 
+![HyprArc Moss Theme](assets/screenshots/moss.png)
+
+## Theme Gallery
+
+| Moss (Default) | Everforest |
+| :---: | :---: |
+| ![Moss](assets/screenshots/moss.png) | ![Everforest](assets/screenshots/everforest.png) |
+
+| Nord | Gruvbox |
+| :---: | :---: |
+| ![Nord](assets/screenshots/nord.png) | ![Gruvbox](assets/screenshots/gruvbox.png) |
+
+| Catppuccin Mocha | Tokyo Night |
+| :---: | :---: |
+| ![Catppuccin](assets/screenshots/catppuccin.png) | ![Tokyo Night](assets/screenshots/tokyo-night.png) |
+
+| Rosé Pine | Lichen |
+| :---: | :---: |
+| ![Rosé Pine](assets/screenshots/rose-pine.png) | ![Lichen](assets/screenshots/lichen.png) |
+
 ## Features
 - **Instant Live Theme Switching:** Switch themes across the entire desktop in under a second via Rofi (`Super + Shift + T`) or CLI (`hyprarc-theme <name>`).
 - **Single-Source Theme Engine:** Each theme is defined by a single `themes/<name>/palette.json`. `scripts/theme-build.py` generates all per-app theme files (`colors.lua`, `colors.css`, `rofi.rasi`, `alacritty.toml`, `hyprlock-colors.conf`), and `~/.config/hyprarc/current` points to the active theme.

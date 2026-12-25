@@ -145,6 +145,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --type text --watch cliphist store")
     hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --type image --watch cliphist store")
     hl.exec_cmd("if [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ] && [ -e \"$HOME/.config/hyprarc/current-wallpaper\" ]; then swaybg -i \"$HOME/.config/hyprarc/current-wallpaper\" -m fill; elif [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ]; then \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" apply --quiet; elif [ -f \"$HOME/.config/hypr/wallpaper.jpg\" ]; then swaybg -i \"$HOME/.config/hypr/wallpaper.jpg\" -m fill; fi")
+    hl.exec_cmd("if [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ]; then \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" daemon --interval 15; fi")
 end)
 
 ----------------------------------------------------------------------------------------

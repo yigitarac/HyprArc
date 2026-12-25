@@ -9,12 +9,15 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+DAEMON_PID_FILE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "hyprarc-wallpaper-daemon.pid"
 
 
 def repo_root() -> Path:
@@ -128,17 +131,82 @@ def set_backend_wallpaper(image: Path) -> None:
         run_quiet(["hyprctl", "hyprpaper", "wallpaper", f",{resolved}"])
 
 
-def apply_image(slug: str, image: Path, notify: bool = True, no_reload: bool = False) -> None:
+def find_lock_override(root: Path, slug: str) -> Path | None:
+    for ext in sorted(IMAGE_EXTS):
+        candidate = root / "themes" / slug / f"lock{ext}"
+        if candidate.is_file():
+            return candidate.resolve()
+    return None
+
+
+def update_lock_symlink(root: Path, slug: str, fallback_image: Path | None) -> None:
+    lock_target = find_lock_override(root, slug) or fallback_image
+    if lock_target is None:
+        default_lock = Path.home() / ".config" / "hypr" / "lock-bg.png"
+        if default_lock.is_file():
+            lock_target = default_lock.resolve()
+    if lock_target is not None:
+        atomic_symlink(lock_target, hyprarc_config_dir() / "current-lock")
+
+
+def apply_image(root: Path, slug: str, image: Path, notify: bool = True, no_reload: bool = False) -> None:
     state = load_state()
     state[slug] = image.name
     save_state(state)
 
     atomic_symlink(image, hyprarc_config_dir() / "current-wallpaper")
+    update_lock_symlink(root, slug, image)
 
     if not no_reload:
         set_backend_wallpaper(image)
         if notify:
             run_quiet(["notify-send", "-a", "HyprArc", "Wallpaper", f"{slug}: {image.name}"])
+
+
+def run_daemon(root: Path, interval_minutes: float) -> int:
+    if interval_minutes <= 0:
+        return 0
+    # Stop any existing wallpaper daemon cleanly
+    if DAEMON_PID_FILE.is_file():
+        try:
+            old_pid = int(DAEMON_PID_FILE.read_text(encoding="utf-8").strip())
+            if old_pid != os.getpid():
+                os.kill(old_pid, signal.SIGTERM)
+        except (ValueError, OSError):
+            pass
+
+    DAEMON_PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    stop = False
+
+    def _handle_stop(_sig, _frame):
+        nonlocal stop
+        stop = True
+
+    signal.signal(signal.SIGTERM, _handle_stop)
+    signal.signal(signal.SIGINT, _handle_stop)
+
+    interval_sec = max(10, int(interval_minutes * 60))
+    try:
+        while not stop:
+            for _ in range(interval_sec):
+                if stop:
+                    break
+                time.sleep(1)
+            if stop:
+                break
+            slug = active_theme_slug()
+            wallpapers = list_theme_wallpapers(root, slug)
+            if len(wallpapers) > 1:
+                idx = current_index(wallpapers, slug)
+                target = wallpapers[(idx + 1) % len(wallpapers)]
+                apply_image(root, slug, target, notify=False, no_reload=False)
+    finally:
+        try:
+            if DAEMON_PID_FILE.is_file() and DAEMON_PID_FILE.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                DAEMON_PID_FILE.unlink()
+        except OSError:
+            pass
+    return 0
 
 
 def current_index(wallpapers: list[Path], slug: str) -> int:
@@ -179,16 +247,25 @@ def main() -> int:
     parser.add_argument(
         "action",
         nargs="?",
-        choices=["next", "prev", "apply", "list", "pick"],
+        choices=["next", "prev", "apply", "list", "pick", "daemon"],
         default="pick",
         help="Action to perform (default: pick via Rofi)",
     )
     parser.add_argument("--theme", help="Theme slug (default: active HyprArc theme)")
+    parser.add_argument(
+        "--interval",
+        type=float,
+        default=float(os.environ.get("HYPRARC_WALLPAPER_INTERVAL", "15")),
+        help="Auto-rotation interval in minutes for daemon mode (default: 15, 0 disables)",
+    )
     parser.add_argument("--quiet", action="store_true", help="Suppress desktop notification")
     parser.add_argument("--no-reload", action="store_true", help="Update state without invoking wallpaper backend")
     args = parser.parse_args()
 
     root = repo_root()
+    if args.action == "daemon":
+        return run_daemon(root, args.interval)
+
     slug = args.theme or active_theme_slug()
     wallpapers = list_theme_wallpapers(root, slug)
 
@@ -203,6 +280,7 @@ def main() -> int:
         return 0
 
     if not wallpapers:
+        update_lock_symlink(root, slug, None)
         if args.action != "apply":
             msg = f"Add images to wallpapers/{slug}/"
             print(msg, file=sys.stderr)
@@ -214,26 +292,26 @@ def main() -> int:
 
     if args.action == "apply":
         target = wallpapers[idx]
-        apply_image(slug, target, notify=False, no_reload=args.no_reload)
+        apply_image(root, slug, target, notify=False, no_reload=args.no_reload)
         print(f"Wallpaper ({slug}): {target.name}")
         return 0
 
     if args.action == "next":
         target = wallpapers[(idx + 1) % len(wallpapers)]
-        apply_image(slug, target, notify=not args.quiet, no_reload=args.no_reload)
+        apply_image(root, slug, target, notify=not args.quiet, no_reload=args.no_reload)
         print(f"Wallpaper ({slug}): {target.name}")
         return 0
 
     if args.action == "prev":
         target = wallpapers[(idx - 1) % len(wallpapers)]
-        apply_image(slug, target, notify=not args.quiet, no_reload=args.no_reload)
+        apply_image(root, slug, target, notify=not args.quiet, no_reload=args.no_reload)
         print(f"Wallpaper ({slug}): {target.name}")
         return 0
 
     if args.action == "pick":
         choice = pick_with_rofi(wallpapers, wallpapers[idx].name)
         if choice is not None:
-            apply_image(slug, choice, notify=not args.quiet, no_reload=args.no_reload)
+            apply_image(root, slug, choice, notify=not args.quiet, no_reload=args.no_reload)
             print(f"Wallpaper ({slug}): {choice.name}")
         return 0
 

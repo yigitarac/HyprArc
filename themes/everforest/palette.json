@@ -1,0 +1,24 @@
+{
+  "name": "Everforest",
+  "slug": "everforest",
+  "description": "Comfortable, warm forest green dark palette inspired by Everforest Dark Medium",
+  "colors": {
+    "bg0": "#2d353b",
+    "bg1": "#343f44",
+    "bg2": "#3d484d",
+    "bg_dark": "#232a2e",
+    "border": "#4f585e",
+    "fg0": "#d3c6aa",
+    "fg1": "#e6dec8",
+    "fg_muted": "#859289",
+    "accent": "#a7c080",
+    "accent2": "#83c092",
+    "red": "#e67e80",
+    "orange": "#e69875",
+    "yellow": "#dbbc7f",
+    "green": "#a7c080",
+    "cyan": "#83c092",
+    "blue": "#7fbbb3",
+    "magenta": "#d699b6"
+  }
+}

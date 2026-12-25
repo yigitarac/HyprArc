@@ -7,6 +7,7 @@ A minimalist, multi-theme Hyprland rice with instant, Omarchy-style live theme s
 - **Single-Source Theme Engine:** Each theme is defined by a single `themes/<name>/palette.json`. `scripts/theme-build.py` generates all per-app theme files (`colors.lua`, `colors.css`, `rofi.rasi`, `alacritty.toml`, `hyprlock-colors.conf`), and `~/.config/hyprarc/current` points to the active theme.
 - **Built-in Themes:**
   - `moss` — Pastel forest green hybrid blending Nord restraint with Gruvbox warmth *(default)*
+  - `everforest` — Comfortable, warm forest green palette (Everforest Dark Medium)
   - `lichen` — Calm misty lichen green with cool matte Nordic contrast
   - `nord` — Arctic, north-bluish clean palette
   - `gruvbox` — Warm retro groove dark material palette

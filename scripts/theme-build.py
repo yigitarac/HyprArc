@@ -608,6 +608,71 @@ def find_media(theme_dir: Path, wallpapers_dir: Path, slug: str, stem: str) -> P
     return None
 
 
+def darken_hex(hex_color: str, factor: float = 0.80) -> str:
+    r, g, b = hex_to_rgb(hex_color)
+    return f"#{int(r * factor):02x}{int(g * factor):02x}{int(b * factor):02x}"
+
+
+def render_folder_svg(front: str, back: str, glyph: str = "", glyph_color: str = "#1e222a") -> str:
+    glyph_block = f'\n  <g fill="none" stroke="{glyph_color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.65">{glyph}</g>' if glyph else ""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M6 16c0-3.3 2.7-6 6-6h14l5 6h21c3.3 0 6 2.7 6 6v26c0 3.3-2.7 6-6 6H12c-3.3 0-6-2.7-6-6V16z" fill="{back}"/>
+  <rect x="6" y="21" width="52" height="33" rx="6" fill="{front}"/>
+  <path d="M12 21h40c3.3 0 6 2.7 6 6v1H6v-1c0-3.3 2.7-6 6-6z" fill="#ffffff" opacity="0.10"/>{glyph_block}
+</svg>
+"""
+
+
+def build_icon_theme(meta: Dict, c: Dict[str, str]) -> Path:
+    slug = meta["slug"]
+    theme_name = f"HyprArc-{slug}"
+    icons_root = Path.home() / ".local" / "share" / "icons" / theme_name
+    places_dir = icons_root / "scalable" / "places"
+    places_dir.mkdir(parents=True, exist_ok=True)
+
+    index_content = f"""[Icon Theme]
+Name={theme_name}
+Comment=HyprArc dynamic folder icons for theme {meta["name"]} (inherits system tray & app icons)
+Inherits=Tela-circle-nord-dark,Papirus-Dark,breeze-dark,Adwaita,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Size=64
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Places
+"""
+    (icons_root / "index.theme").write_text(index_content, encoding="utf-8")
+
+    front = c["accent"].lower()
+    back = darken_hex(front, 0.78)
+    glyph_col = c["bg0"].lower()
+
+    base_svg = render_folder_svg(front, back)
+    glyphs = {
+        "user-home": '<path d="M23 39l9-8 9 8"/><path d="M26 37v8h12v-8"/>',
+        "user-desktop": '<rect x="22" y="31" width="20" height="13" rx="2"/><path d="M28 48h8"/>',
+        "folder-documents": '<path d="M26 30h8l4 4v11H26z"/>',
+        "folder-download": '<path d="M32 30v12"/><path d="M27 38l5 5 5-5"/>',
+        "folder-downloads": '<path d="M32 30v12"/><path d="M27 38l5 5 5-5"/>',
+        "folder-pictures": '<rect x="22" y="31" width="20" height="14" rx="2"/><circle cx="28" cy="36" r="1.5"/><path d="M23 43l6-5 4 3 4-3 4 5"/>',
+        "folder-music": '<path d="M29 43V32l10-2v11"/><circle cx="27" cy="43" r="2.2"/><circle cx="37" cy="41" r="2.2"/>',
+        "folder-videos": '<polygon points="28,32 39,38 28,44"/>',
+        "folder-git": '<circle cx="27" cy="34" r="2"/><circle cx="37" cy="34" r="2"/><circle cx="32" cy="44" r="2"/><path d="M27 36v3l5 3 5-3v-3"/>',
+    }
+
+    for name in ("folder", "inode-directory", "folder-open", "folder-templates", "folder-publicshare", "folder-recent", "folder-saved-search"):
+        (places_dir / f"{name}.svg").write_text(base_svg, encoding="utf-8")
+
+    for name, glyph in glyphs.items():
+        (places_dir / f"{name}.svg").write_text(
+            render_folder_svg(front, back, glyph, glyph_col), encoding="utf-8"
+        )
+
+    return icons_root
+
+
 def build_theme(repo_root: Path, out_root: Path, slug: str) -> Path:
     theme_dir = repo_root / "themes" / slug
     palette_path = theme_dir / "palette.json"
@@ -636,6 +701,7 @@ def build_theme(repo_root: Path, out_root: Path, slug: str) -> Path:
     (dest / "vscode-colors.json").write_text(render_vscode_colors(meta, colors), encoding="utf-8")
     (dest / "gtk-colors.css").write_text(render_gtk_colors_css(meta, colors), encoding="utf-8")
     (dest / "sddm-theme.conf").write_text(render_sddm_conf(meta, colors), encoding="utf-8")
+    build_icon_theme(meta, colors)
 
     wallpapers_dir = repo_root / "wallpapers"
     for stem in ("wallpaper", "lock"):

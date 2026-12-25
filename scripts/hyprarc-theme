@@ -116,8 +116,38 @@ def merge_json_file(path: Path, updates: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def sync_apps(theme_dir: Path) -> None:
+def update_gtk_ini_icon_theme(ini_path: Path, icon_theme: str) -> None:
+    if not ini_path.is_file():
+        return
+    try:
+        lines = ini_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    replaced = False
+    out = []
+    for line in lines:
+        if line.strip().startswith("gtk-icon-theme-name="):
+            out.append(f"gtk-icon-theme-name={icon_theme}")
+            replaced = True
+        else:
+            out.append(line)
+    if not replaced:
+        out.append(f"gtk-icon-theme-name={icon_theme}")
+    try:
+        ini_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def sync_apps(theme_dir: Path, slug: str) -> None:
     cfg = xdg_config_home()
+
+    # Dynamic HyprArc-<slug> folder icon overlay (inherits Tela-circle-nord-dark tray & app icons)
+    icon_theme = f"HyprArc-{slug}"
+    if (Path.home() / ".local" / "share" / "icons" / icon_theme / "index.theme").is_file():
+        for gtk_ver in ("gtk-3.0", "gtk-4.0"):
+            update_gtk_ini_icon_theme(cfg / gtk_ver / "settings.ini", icon_theme)
+        run_quiet(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", icon_theme])
 
     # Luciole (TOML color scheme)
     luciole_dir = cfg / "luciole"
@@ -191,7 +221,7 @@ def sync_apps(theme_dir: Path) -> None:
 
 def reload_desktop(root: Path, theme_dir: Path, slug: str, theme_name: str) -> None:
     # Sync third-party apps (Luciole, Zed, Antigravity/VS Code) if installed
-    sync_apps(theme_dir)
+    sync_apps(theme_dir, slug)
 
     # Hyprland live reload
     run_quiet(["hyprctl", "reload"])

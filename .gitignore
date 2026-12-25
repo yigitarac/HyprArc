@@ -1,0 +1,24 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Local / Machine-specific overrides (never commit personal hardware/paths)
+config/hypr/local.lua
+config/hypr/local.conf
+*.bak
+*.local
+
+# Generated runtime state
+current
+themes/*/generated/

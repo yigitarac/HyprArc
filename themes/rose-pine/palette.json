@@ -1,0 +1,24 @@
+{
+  "name": "Rosé Pine",
+  "slug": "rose-pine",
+  "description": "All natural pine, faux fur, and a bit of soho vibes for the classy minimalist",
+  "colors": {
+    "bg0": "#191724",
+    "bg1": "#26233a",
+    "bg2": "#393552",
+    "bg_dark": "#13111c",
+    "border": "#524f67",
+    "fg0": "#e0def4",
+    "fg1": "#f2f0ff",
+    "fg_muted": "#908caa",
+    "accent": "#ebbcba",
+    "accent2": "#9ccfd8",
+    "red": "#eb6f92",
+    "orange": "#ea9a97",
+    "yellow": "#f6c177",
+    "green": "#9ccfd8",
+    "cyan": "#9ccfd8",
+    "blue": "#31748f",
+    "magenta": "#c4a7e7"
+  }
+}

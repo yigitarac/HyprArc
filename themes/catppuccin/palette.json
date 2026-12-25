@@ -1,0 +1,24 @@
+{
+  "name": "Catppuccin Mocha",
+  "slug": "catppuccin",
+  "description": "Soothing pastel dark theme (Catppuccin Mocha) with mauve and sapphire accents",
+  "colors": {
+    "bg0": "#1e1e2e",
+    "bg1": "#313244",
+    "bg2": "#45475a",
+    "bg_dark": "#181825",
+    "border": "#585b70",
+    "fg0": "#cdd6f4",
+    "fg1": "#f5e0dc",
+    "fg_muted": "#a6adc8",
+    "accent": "#cba6f7",
+    "accent2": "#89b4fa",
+    "red": "#f38ba8",
+    "orange": "#fab387",
+    "yellow": "#f9e2af",
+    "green": "#a6e3a1",
+    "cyan": "#94e2d5",
+    "blue": "#89b4fa",
+    "magenta": "#cba6f7"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Tokyo Night",
+  "slug": "tokyo-night",
+  "description": "Clean dark indigo night palette inspired by Tokyo city lights (Storm)",
+  "colors": {
+    "bg0": "#24283b",
+    "bg1": "#2f3549",
+    "bg2": "#3b4261",
+    "bg_dark": "#1f2335",
+    "border": "#565f89",
+    "fg0": "#c0caf5",
+    "fg1": "#dbe4ff",
+    "fg_muted": "#737aa2",
+    "accent": "#7aa2f7",
+    "accent2": "#bb9af7",
+    "red": "#f7768e",
+    "orange": "#ff9e64",
+    "yellow": "#e0af68",
+    "green": "#9ece6a",
+    "cyan": "#7dcfff",
+    "blue": "#7aa2f7",
+    "magenta": "#bb9af7"
+  }
+}

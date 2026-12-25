@@ -5,16 +5,21 @@ A minimalist, multi-theme Hyprland rice with instant, Omarchy-style live theme s
 ## Features
 - **Instant Live Theme Switching:** Switch themes across the entire desktop in under a second via Rofi (`Super + Shift + T`) or CLI (`hyprarc-theme <name>`).
 - **Single-Source Theme Engine:** Each theme is defined by a single `themes/<name>/palette.json`. `scripts/theme-build.py` generates all per-app theme files (`colors.lua`, `colors.css`, `rofi.rasi`, `alacritty.toml`, `hyprlock-colors.conf`), and `~/.config/hyprarc/current` points to the active theme.
-- **Built-in Themes:**
+- **Built-in Themes (8):**
   - `moss` — Pastel forest green hybrid blending Nord restraint with Gruvbox warmth *(default)*
   - `everforest` — Comfortable, warm forest green palette (Everforest Dark Medium)
   - `lichen` — Calm misty lichen green with cool matte Nordic contrast
   - `nord` — Arctic, north-bluish clean palette
   - `gruvbox` — Warm retro groove dark material palette
-- **Custom GtkLayerShell Utilities:**
+  - `catppuccin` — Soothing pastel dark theme (Catppuccin Mocha)
+  - `tokyo-night` — Clean dark indigo night palette (Storm)
+  - `rose-pine` — Natural pine, faux fur, and cozy plum/rose tones
+- **Custom GtkLayerShell & System Utilities:**
   - `lock-screen.py` — 144Hz Cairo shutter & light-beam lock/unlock transition wrapper for `hyprlock`
   - `power-menu.py` — Minimalist SVG-icon power menu styled dynamically from `palette.json`
+  - `bluetooth-indicator.py` — Native BlueZ Waybar tray menu
   - `clipboard.sh` — `cliphist` + Rofi clipboard history picker
+- **App & Login Sync:** Automatically syncs **Zed**, **Luciole**, **GTK 3/4** (including Helium/Chromium GTK mode), dynamic per-theme SVG folder icons, and an optional **SDDM** login theme (`scripts/install-sddm.sh`).
 - **Clean Machine Overrides:** Keep hardware, GPU, monitor, keyboard layout, and personal app bindings in `~/.config/hypr/local.lua` without modifying tracked dotfiles.
 
 ## Stack
@@ -25,6 +30,18 @@ A minimalist, multi-theme Hyprland rice with instant, Omarchy-style live theme s
 - **Notifications & OSD:** SwayNC, SwayOSD
 - **Lock, Idle & Wallpaper:** Hyprlock, Hypridle, `swaybg` (with `swww` / `hyprpaper` fallback)
 - **System Info:** Fastfetch
+
+## Dependencies
+
+**Fedora:**
+```bash
+sudo dnf install -y hyprland waybar rofi-wayland alacritty swaync swayosd hyprlock hypridle swaybg cliphist wl-clipboard playerctl fastfetch libnotify python3-gobject gtk-layer-shell
+```
+
+**Arch Linux:**
+```bash
+sudo pacman -S --needed hyprland waybar rofi-wayland alacritty swaync swayosd hyprlock hypridle swaybg cliphist wl-clipboard playerctl fastfetch libnotify python-gobject gtk-layer-shell
+```
 
 ## Quick Install
 ```bash

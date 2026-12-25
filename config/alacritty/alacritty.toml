@@ -6,7 +6,7 @@ live_config_reload = true
 
 [window]
 decorations = "None"
-opacity = 0.80
+opacity = 0.72
 dimensions = { columns = 100, lines = 25 }
 padding = { x = 15, y = 15 }
 dynamic_padding = true

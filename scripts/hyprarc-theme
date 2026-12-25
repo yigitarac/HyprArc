@@ -77,6 +77,19 @@ def run_quiet(cmd: list[str]) -> None:
 def spawn_detached(cmd: list[str]) -> None:
     if not shutil.which(cmd[0]):
         return
+    # Prefer Hyprland dispatcher when available so daemons survive transient shells
+    if shutil.which("hyprctl") and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        import shlex
+        cmd_str = " ".join(shlex.quote(c) for c in cmd)
+        lua_arg = cmd_str.replace("\\", "\\\\").replace('"', '\\"')
+        res = subprocess.run(
+            ["hyprctl", "eval", f'hl.dispatch(hl.dsp.exec_cmd("{lua_arg}"))'],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if res.returncode == 0:
+            return
     try:
         subprocess.Popen(
             cmd,

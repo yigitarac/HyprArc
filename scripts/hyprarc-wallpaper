@@ -275,8 +275,8 @@ def main() -> int:
     parser.add_argument(
         "--interval",
         type=float,
-        default=float(os.environ.get("HYPRARC_WALLPAPER_INTERVAL", "5")),
-        help="Auto-rotation interval in minutes for daemon mode (default: 5, 0 disables)",
+        default=None,
+        help="Auto-rotation interval in minutes for daemon mode (default: from settings.json or 5, 0 disables)",
     )
     parser.add_argument("--quiet", action="store_true", help="Suppress desktop notification")
     parser.add_argument("--no-reload", action="store_true", help="Update state without invoking wallpaper backend")
@@ -284,7 +284,17 @@ def main() -> int:
 
     root = repo_root()
     if args.action == "daemon":
-        return run_daemon(root, args.interval)
+        interval = args.interval
+        if interval is None:
+            settings_path = hyprarc_config_dir() / "settings.json"
+            try:
+                if settings_path.is_file():
+                    interval = float(json.loads(settings_path.read_text(encoding="utf-8")).get("wallpaper_interval", 5))
+            except (OSError, ValueError, json.JSONDecodeError):
+                interval = None
+        if interval is None:
+            interval = float(os.environ.get("HYPRARC_WALLPAPER_INTERVAL", "5"))
+        return run_daemon(root, interval)
 
     slug = args.theme or active_theme_slug()
     wallpapers = list_theme_wallpapers(root, slug)

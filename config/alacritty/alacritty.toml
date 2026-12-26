@@ -1,7 +1,10 @@
 # HyprArc — Alacritty Configuration
 
 [general]
-import = ["~/.config/hyprarc/current/alacritty.toml"]
+import = [
+    "~/.config/hyprarc/current/alacritty.toml",
+    "~/.config/hyprarc/alacritty-override.toml",
+]
 live_config_reload = true
 
 [window]

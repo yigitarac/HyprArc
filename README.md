@@ -105,6 +105,7 @@ Drop any `.jpg`, `.png`, or `.webp` images into `wallpapers/<theme>/` (for examp
 | Shortcut | Action |
 | --- | --- |
 | `Super + Shift + T` | Open HyprArc theme switcher (Rofi) |
+| `Super + Shift + G` | Open HyprArc live Settings UI (GtkLayerShell) |
 | `Super + Shift + W` | Next wallpaper (active theme) |
 | `Super + Alt + W` | Pick wallpaper (Rofi) |
 | `Alt + Space` | Application launcher (Rofi) |

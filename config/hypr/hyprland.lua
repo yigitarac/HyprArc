@@ -145,7 +145,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --type text --watch cliphist store")
     hl.exec_cmd("command -v cliphist >/dev/null && wl-paste --type image --watch cliphist store")
     hl.exec_cmd("if [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ] && [ -e \"$HOME/.config/hyprarc/current-wallpaper\" ]; then swaybg -i \"$HOME/.config/hyprarc/current-wallpaper\" -m fill; elif [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ]; then \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" apply --quiet; elif [ -f \"$HOME/.config/hypr/wallpaper.jpg\" ]; then swaybg -i \"$HOME/.config/hypr/wallpaper.jpg\" -m fill; fi")
-    hl.exec_cmd("if [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ]; then \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" daemon --interval 5; fi")
+    hl.exec_cmd("if [ -x \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" ]; then \"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" daemon; fi")
 end)
 
 ----------------------------------------------------------------------------------------
@@ -159,6 +159,7 @@ hl.bind(mainMod .. " + C",         hl.dsp.window.close())
 hl.bind(mainMod .. " + M",         hl.dsp.exit())
 hl.bind("ALT + SPACE",             hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("\"$HOME/.config/hypr/scripts/hyprarc-theme\""))
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd("python3 \"$HOME/.config/hypr/scripts/hyprarc-settings.py\""))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("\"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" next"))
 hl.bind(mainMod .. " + ALT + W",   hl.dsp.exec_cmd("\"$HOME/.config/hypr/scripts/hyprarc-wallpaper\" pick"))
 hl.bind(mainMod .. " + V",         hl.dsp.exec_cmd("\"$HOME/.config/hypr/scripts/clipboard.sh\""))
@@ -200,6 +201,7 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"),       { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 ----------------------------------------------------------------------------------------
--- LOCAL OVERRIDES (gitignored, optional)
+-- SETTINGS UI & LOCAL OVERRIDES (gitignored, optional)
 ----------------------------------------------------------------------------------------
+pcall(dofile, home .. "/.config/hyprarc/overrides.lua")
 pcall(dofile, home .. "/.config/hypr/local.lua")

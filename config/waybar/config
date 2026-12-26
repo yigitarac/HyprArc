@@ -36,7 +36,7 @@
 
     "group/system": {
         "orientation": "horizontal",
-        "modules": ["tray", "custom/bluetooth", "battery"]
+        "modules": ["tray", "battery"]
     },
 
     "group/center": {
@@ -98,14 +98,6 @@
     "tray": {
         "icon-size": 16,
         "spacing": 10
-    },
-
-    "custom/bluetooth": {
-        "return-type": "json",
-        "exec": "$HOME/.config/hypr/scripts/bluetooth-menu.sh status",
-        "interval": 3,
-        "on-click": "$HOME/.config/hypr/scripts/bluetooth-menu.sh menu",
-        "on-click-right": "$HOME/.config/hypr/scripts/bluetooth-menu.sh toggle"
     },
 
     "battery": {

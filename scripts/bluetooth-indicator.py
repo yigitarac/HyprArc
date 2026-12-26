@@ -105,9 +105,9 @@ class BluetoothIndicator:
         self._building = False
 
         self.indicator = AppIndicator.Indicator.new(
-            "z-bluetooth-indicator",
+            "bluetooth-indicator",
             "network-bluetooth",
-            AppIndicator.IndicatorCategory.SYSTEM_SERVICES,
+            AppIndicator.IndicatorCategory.HARDWARE,
         )
         self.indicator.set_status(AppIndicator.IndicatorStatus.ACTIVE)
         self.indicator.set_title("Bluetooth")

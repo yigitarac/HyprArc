@@ -267,6 +267,7 @@ main() {
     link_file "$REPO_DIR/scripts/lock-screen.py"          "$CONFIG_DIR/hypr/scripts/lock-screen.py"
     link_file "$REPO_DIR/scripts/power-menu.py"           "$CONFIG_DIR/hypr/scripts/power-menu.py"
     link_file "$REPO_DIR/scripts/bluetooth-indicator.py"  "$CONFIG_DIR/hypr/scripts/bluetooth-indicator.py"
+    link_file "$REPO_DIR/scripts/bluetooth-menu.sh"       "$CONFIG_DIR/hypr/scripts/bluetooth-menu.sh"
     link_file "$REPO_DIR/scripts/clipboard.sh"            "$CONFIG_DIR/hypr/scripts/clipboard.sh"
     link_file "$REPO_DIR/scripts/hyprarc-theme"     "$CONFIG_DIR/hypr/scripts/hyprarc-theme"
     link_file "$REPO_DIR/scripts/hyprarc-wallpaper" "$CONFIG_DIR/hypr/scripts/hyprarc-wallpaper"

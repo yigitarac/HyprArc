@@ -228,6 +228,50 @@ def sync_apps(theme_dir: Path, slug: str) -> None:
         except OSError:
             pass
 
+    # Obsidian (native + Flatpak vaults — live-reloaded CSS snippet)
+    obsidian_src = theme_dir / "obsidian.css"
+    if obsidian_src.is_file():
+        obsidian_configs = [
+            cfg / "obsidian" / "obsidian.json",
+            Path.home() / ".var" / "app" / "md.obsidian.Obsidian" / "config" / "obsidian" / "obsidian.json",
+        ]
+        for obs_cfg in obsidian_configs:
+            if not obs_cfg.is_file():
+                continue
+            try:
+                obs_data = json.loads(obs_cfg.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            vaults = obs_data.get("vaults", {})
+            if not isinstance(vaults, dict):
+                continue
+            for vinfo in vaults.values():
+                vpath_str = vinfo.get("path") if isinstance(vinfo, dict) else None
+                if not vpath_str:
+                    continue
+                vpath = Path(vpath_str)
+                obs_dir = vpath / ".obsidian"
+                if not obs_dir.is_dir():
+                    continue
+                try:
+                    snippets_dir = obs_dir / "snippets"
+                    snippets_dir.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(obsidian_src, snippets_dir / "hyprarc.css")
+
+                    app_json = obs_dir / "appearance.json"
+                    app_data = {}
+                    if app_json.is_file():
+                        app_data = json.loads(app_json.read_text(encoding="utf-8"))
+                    enabled = app_data.get("enabledCssSnippets")
+                    if not isinstance(enabled, list):
+                        enabled = []
+                    if "hyprarc" not in enabled:
+                        enabled.append("hyprarc")
+                        app_data["enabledCssSnippets"] = enabled
+                        app_json.write_text(json.dumps(app_data, indent=2) + "\n", encoding="utf-8")
+                except (OSError, json.JSONDecodeError):
+                    pass
+
     # Antigravity / VS Code / VSCodium (workbench.colorCustomizations live reload)
     vscode_src = theme_dir / "vscode-colors.json"
     if vscode_src.is_file():
@@ -251,6 +295,19 @@ def reload_desktop(root: Path, theme_dir: Path, slug: str, theme_name: str) -> N
 
     # Waybar live CSS reload via SIGUSR2
     run_quiet(["pkill", "-SIGUSR2", "waybar"])
+
+    # Keep bluetooth-indicator to the right of nm-applet after Waybar reloads
+    if shutil.which("systemctl"):
+        subprocess.Popen(
+            [
+                "sh",
+                "-c",
+                "sleep 0.5 && systemctl --user is-active --quiet bluetooth-indicator.service && systemctl --user restart bluetooth-indicator.service",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
     # SwayNC live CSS reload
     run_quiet(["swaync-client", "-rs"])

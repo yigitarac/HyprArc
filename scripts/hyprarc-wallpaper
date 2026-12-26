@@ -275,8 +275,8 @@ def main() -> int:
     parser.add_argument(
         "--interval",
         type=float,
-        default=float(os.environ.get("HYPRARC_WALLPAPER_INTERVAL", "15")),
-        help="Auto-rotation interval in minutes for daemon mode (default: 15, 0 disables)",
+        default=float(os.environ.get("HYPRARC_WALLPAPER_INTERVAL", "5")),
+        help="Auto-rotation interval in minutes for daemon mode (default: 5, 0 disables)",
     )
     parser.add_argument("--quiet", action="store_true", help="Suppress desktop notification")
     parser.add_argument("--no-reload", action="store_true", help="Update state without invoking wallpaper backend")
